@@ -42,6 +42,10 @@ th[data-c],tbody tr{cursor:pointer}
 tr.hl td{background:#fff1a0;color:#1c1b1b}
 tr.hl input{background:#fffbe0;color:#1c1b1b;border-color:#e0c84a}
 .hc{background:#ffd84d!important;color:#1c1b1b!important}
+#exp,#imp{padding:5px 10px;font-size:12px;border-radius:7px;line-height:1.4}
+#exp::before,#imp::before{font-weight:700;margin-inline-end:5px}
+#exp::before{content:"↑"}
+#imp::before{content:"↓"}
 </style>
 </head>
 <body>
@@ -74,6 +78,7 @@ tr.hl input{background:#fffbe0;color:#1c1b1b;border-color:#e0c84a}
     <button id="imp" data-i="imp"></button>
   </div>
   <small data-i="note"></small>
+  <input type="file" id="file" accept=".txt,.json,text/plain,application/json" style="display:none">
   <textarea id="box" rows="4" style="display:none;width:100%;margin-top:8px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);direction:ltr"></textarea>
   <div id="bx" style="display:none;margin-top:8px"><button id="ok" data-i="ok"></button></div>
   <div><small id="msg"></small></div>
@@ -86,25 +91,25 @@ tr.hl input{background:#fffbe0;color:#1c1b1b;border-color:#e0c84a}
 <script>
 const $=id=>document.getElementById(id);
 const T={
-ar:{name:'اسم الفاكهة',mix:'سعر بيع الكيلو المختلط (د.ع)',wtot:'الوزن الكلي',hyld:'كغم طازج لكل كغم مجفف',m_w:'الحساب حسب الوزن',m_p:'الحساب حسب المبلغ',note_w:'تُوزَّع الغرامات حسب سعر كل فاكهة (الفاكهة الأرخص تأخذ كمية أكبر) ليصبح الوزن الصافي مساوياً لحجم العبوة تماماً (1000/500/250/125 غ). سعر الخلطة هنا يُحسب من أسعار الفواكه.',note_p:'تُحسب الغرامات بحيث تأخذ كل فاكهة نفس القيمة من سعر الخلطة (سعرها المجفف شاملاً المصاريف)، فيكون مجموع القيمة مساوياً لسعر البيع. وقد يكون الوزن الكلي أقل أو أكثر من حجم العبوة.',capnote:'إذا زاد الوزن المحسوب عن حجم العبوة (1000/500/250/125 غ) تُخفَّض الكميات تناسبياً ليبقى الوزن الكلي ضمن الحجم، ويبقى سعر البيع كما هو.',mixnote2:'تُحسب كمية كل فاكهة بحيث تأخذ كل فاكهة نفس القيمة من سعر الخلطة (بسعرها المجفف)، فيكون مجموع القيم مساوياً لسعر البيع. الوزن الكلي يظهر في الصف الأخير.',fresh:'سعر الكيلو الطازج',add:'+ إضافة',fee:'مصاريف التجفيف لكل كيلو (كهرباء + جهاز)',yld:'الكيلو الطازج المطلوب للكيلو المجفف',rnd:'تقريب الأسعار',none:'بدون',
+ar:{name:'اسم الفاكهة',mix:'سعر بيع الكيلو المختلط (د.ع)',wtot:'الوزن الكلي',hyld:'كغم طازج لكل كغم مجفف',saved:'تم تجهيز الملف ✅ أرسله لمن تريد، ومن الجهاز الآخر اضغط «استيراد البيانات» واختر الملف.',m_w:'الحساب حسب الوزن',m_p:'الحساب حسب المبلغ',note_w:'تُوزَّع الغرامات حسب سعر كل فاكهة (الفاكهة الأرخص تأخذ كمية أكبر) ليصبح الوزن الصافي مساوياً لحجم العبوة تماماً (1000/500/250/125 غ). سعر الخلطة هنا يُحسب من أسعار الفواكه.',note_p:'تُحسب الغرامات بحيث تأخذ كل فاكهة نفس القيمة من سعر الخلطة (سعرها المجفف شاملاً المصاريف)، فيكون مجموع القيمة مساوياً لسعر البيع. وقد يكون الوزن الكلي أقل أو أكثر من حجم العبوة.',capnote:'إذا زاد الوزن المحسوب عن حجم العبوة (1000/500/250/125 غ) تُخفَّض الكميات تناسبياً ليبقى الوزن الكلي ضمن الحجم، ويبقى سعر البيع كما هو.',mixnote2:'تُحسب كمية كل فاكهة بحيث تأخذ كل فاكهة نفس القيمة من سعر الخلطة (بسعرها المجفف)، فيكون مجموع القيم مساوياً لسعر البيع. الوزن الكلي يظهر في الصف الأخير.',fresh:'سعر الكيلو الطازج',add:'+ إضافة',fee:'مصاريف التجفيف لكل كيلو (كهرباء + جهاز)',yld:'الكيلو الطازج المطلوب للكيلو المجفف',rnd:'تقريب الأسعار',none:'بدون',
 note:'سعر الكيلو المجفف = (سعر الطازج × الكمية الطازجة) + مصاريف التجفيف. مثال: 1000 × 10 + 5000 = 15000',
-exp:'📤 تصدير البيانات',imp:'📥 استيراد البيانات',ok:'تطبيق البيانات',hint:'لنقل القائمة لجهاز آخر: اضغط «نسخ البيانات»، ثم في الجهاز الآخر اضغط «لصق البيانات» والصق النص.',
+exp:'تصدير البيانات',imp:'استيراد البيانات',ok:'تطبيق البيانات',hint:'لنقل القائمة لجهاز آخر: اضغط «نسخ البيانات»، ثم في الجهاز الآخر اضغط «لصق البيانات» والصق النص.',
 t1:'الأسعار حسب الأوزان',t2:'خلطة (قيمة متساوية)',empty:'لا توجد فواكه. أضف فاكهة من الأعلى.',ph_name:'مثال: تفاح',
 fruit:'الفاكهة',hfresh:'سعر الطازج/كغم',hdried:'المجفف/كغم',kg:'كغم',g:'غ',pg:'سعر/غرام',val:'قيمتها',mixp:'سعر الخلطة',tot:'المجموع',cur:'د.ع',
 mixnote:'في الخلطة تُوزَّع الأوزان عكسياً مع السعر بحيث تساهم كل فاكهة بنفس القيمة. الصف الأخير يعرض سعر خلطة 1 كغم / 500 / 250 / 125 غرام.',
 del:'حذف {x}؟',need:'أدخل الاسم والسعر',copied:'تم النسخ ✅ الصق النص في الجهاز الآخر.',manual:'انسخ النص الظاهر يدوياً (اضغط مطولاً ثم نسخ).',
 paste:'الصق النص هنا ثم اضغط «تطبيق البيانات». سيستبدل القائمة الحالية.',done:'تم استيراد البيانات ✅',bad:'النص غير صالح، تأكد من نسخه كاملاً.'},
-en:{name:'Fruit name',mix:'Selling price of 1 kg mix (IQD)',wtot:'Total weight',hyld:'Fresh kg per dried kg',m_w:'Calculate by weight',m_p:'Calculate by price',note_w:'Grams are distributed according to each fruit’s price (cheaper fruit gets more grams) so the net weight equals the pack size exactly (1000/500/250/125 g). The mix price is calculated from the fruit prices.',note_p:'Grams are set so each fruit takes an equal share of the mix price (its dried price including costs), so the total value equals the selling price. The total weight may be above or below the pack size.',capnote:'If the calculated weight exceeds the pack size (1000/500/250/125 g), amounts are scaled down proportionally so the total weight never goes over the pack size; the selling price stays the same.',mixnote2:'Each fruit’s amount is set so every fruit takes an equal share of the mix price (valued at its dried price), so the values add up to the selling price. The total weight is shown in the last row.',fresh:'Fresh price per kg',add:'+ Add',fee:'Drying cost per kg (electricity + machine)',yld:'Fresh kg needed per dried kg',rnd:'Round prices',none:'None',
+en:{name:'Fruit name',mix:'Selling price of 1 kg mix (IQD)',wtot:'Total weight',hyld:'Fresh kg per dried kg',saved:'File ready ✅ Send it to anyone; on the other device tap “Import data” and choose the file.',m_w:'Calculate by weight',m_p:'Calculate by price',note_w:'Grams are distributed according to each fruit’s price (cheaper fruit gets more grams) so the net weight equals the pack size exactly (1000/500/250/125 g). The mix price is calculated from the fruit prices.',note_p:'Grams are set so each fruit takes an equal share of the mix price (its dried price including costs), so the total value equals the selling price. The total weight may be above or below the pack size.',capnote:'If the calculated weight exceeds the pack size (1000/500/250/125 g), amounts are scaled down proportionally so the total weight never goes over the pack size; the selling price stays the same.',mixnote2:'Each fruit’s amount is set so every fruit takes an equal share of the mix price (valued at its dried price), so the values add up to the selling price. The total weight is shown in the last row.',fresh:'Fresh price per kg',add:'+ Add',fee:'Drying cost per kg (electricity + machine)',yld:'Fresh kg needed per dried kg',rnd:'Round prices',none:'None',
 note:'Dried price per kg = (fresh price × fresh kg) + drying cost. Example: 1000 × 10 + 5000 = 15000',
-exp:'📤 Export data',imp:'📥 Import data',ok:'Apply data',hint:'To move your list to another device: tap “Copy data”, then on the other device tap “Paste data” and paste the text.',
+exp:'Export data',imp:'Import data',ok:'Apply data',hint:'To move your list to another device: tap “Copy data”, then on the other device tap “Paste data” and paste the text.',
 t1:'Prices by weight',t2:'Mix (equal value)',empty:'No fruits yet. Add one above.',ph_name:'e.g. Apple',
 fruit:'Fruit',hfresh:'Fresh/kg',hdried:'Dried/kg',kg:'kg',g:'g',pg:'Price/g',val:'Its value',mixp:'Mix price',tot:'Total',cur:'IQD',
 mixnote:'In the mix, weights are inversely proportional to price so each fruit contributes the same value. The last row shows the price of a 1 kg / 500 / 250 / 125 g mix.',
 del:'Delete {x}?',need:'Enter a name and a price',copied:'Copied ✅ Paste the text on the other device.',manual:'Copy the text shown manually (long-press, then copy).',
 paste:'Paste the text here, then tap “Apply data”. It replaces the current list.',done:'Data imported ✅',bad:'Invalid text. Make sure you copied all of it.'},
-ku:{name:'ناڤێ میوەی',mix:'بهایێ فرۆتنا کیلویێ تێکەل (د.ع)',wtot:'کێشا گشتی',hyld:'کغم تازە بۆ کغمەکا وشک',m_w:'ژمارتن ل دویف کێشێ',m_p:'ژمارتن ل دویف بهایی',note_w:'گرام ل دویف بهایێ هەر میوەیەکێ دهێنە دابەشکرن (میوەیا ئەرزانتر گرامێن زێدەتر وەردگریت) دا کێشا پاقژ دەقێق ببیتە قەبارێ پاکێتێ (1000/500/250/125 گ). بهایێ تێکەلێ ژ بهایێن میوەیان دهێتە ژمارتن.',note_p:'گرام وەسا دهێنە ژمارتن کو هەر میوەیەک پشکەکا وەکهەڤ ژ بهایێ تێکەلێ وەربگریت (ب بهایێ وشکی ب خەرجی ڤە)، ئانکو کۆمێ بهایان دبیتە وەک بهایێ فرۆتنێ. دبیت کێشا گشتی ژ قەبارێ پاکێتێ کێمتر یان زێدەتر بیت.',capnote:'ئەگەر کێشا هاتیه ژمارتن ژ قەبارێ پاکێتێ (1000/500/250/125 گ) زێدەتر بیت، بړەکان ب ڕێژەیی کێم دبن دا کێشا گشتی ژ قەبارێ پاکێتێ زێدەتر نەبیت، و بهایێ فرۆتنێ وەک خۆ دمینیت.',mixnote2:'کێشا هەر میوەیەکێ وەسا دهێتە ژمارتن کو هەر میوەیەک پشکەکا وەکهەڤ ژ بهایێ تێکەلێ هەبیت (ب بهایێ وشکی)، ڤێجا کۆمێ بهایان دبیتە وەک بهایێ فرۆتنێ. کێشا گشتی د ڕیزا دوماهیێ دا دیار دبیت.',fresh:'بهایێ کیلویێ تازە',add:'+ زێدەکرن',fee:'خەرجیێن وشککرنێ بۆ هەر کیلویەکی (کارەبا + ئامیر)',yld:'چەند کیلویێن تازە بۆ کیلویەکێ وشک',rnd:'گردکرنا بهایان',none:'بێ',
+ku:{name:'ناڤێ میوەی',mix:'بهایێ فرۆتنا کیلویێ تێکەل (د.ع)',wtot:'کێشا گشتی',hyld:'کغم تازە بۆ کغمەکا وشک',saved:'فایل ئامادەیە ✅ بۆ کێ تە دڤێت بشینە، و ل ئامیرێ دی «ئینانا داتایان» بنگێڕە و فایلی هەلبژێرە.',m_w:'ژمارتن ل دویف کێشێ',m_p:'ژمارتن ل دویف بهایی',note_w:'گرام ل دویف بهایێ هەر میوەیەکێ دهێنە دابەشکرن (میوەیا ئەرزانتر گرامێن زێدەتر وەردگریت) دا کێشا پاقژ دەقێق ببیتە قەبارێ پاکێتێ (1000/500/250/125 گ). بهایێ تێکەلێ ژ بهایێن میوەیان دهێتە ژمارتن.',note_p:'گرام وەسا دهێنە ژمارتن کو هەر میوەیەک پشکەکا وەکهەڤ ژ بهایێ تێکەلێ وەربگریت (ب بهایێ وشکی ب خەرجی ڤە)، ئانکو کۆمێ بهایان دبیتە وەک بهایێ فرۆتنێ. دبیت کێشا گشتی ژ قەبارێ پاکێتێ کێمتر یان زێدەتر بیت.',capnote:'ئەگەر کێشا هاتیه ژمارتن ژ قەبارێ پاکێتێ (1000/500/250/125 گ) زێدەتر بیت، بړەکان ب ڕێژەیی کێم دبن دا کێشا گشتی ژ قەبارێ پاکێتێ زێدەتر نەبیت، و بهایێ فرۆتنێ وەک خۆ دمینیت.',mixnote2:'کێشا هەر میوەیەکێ وەسا دهێتە ژمارتن کو هەر میوەیەک پشکەکا وەکهەڤ ژ بهایێ تێکەلێ هەبیت (ب بهایێ وشکی)، ڤێجا کۆمێ بهایان دبیتە وەک بهایێ فرۆتنێ. کێشا گشتی د ڕیزا دوماهیێ دا دیار دبیت.',fresh:'بهایێ کیلویێ تازە',add:'+ زێدەکرن',fee:'خەرجیێن وشککرنێ بۆ هەر کیلویەکی (کارەبا + ئامیر)',yld:'چەند کیلویێن تازە بۆ کیلویەکێ وشک',rnd:'گردکرنا بهایان',none:'بێ',
 note:'بهایێ کیلویێ وشک = (بهایێ تازە × کیلویێن تازە) + خەرجیا وشککرنێ. نموونە: 1000 × 10 + 5000 = 15000',
-exp:'📤 هنارتنا داتایان',imp:'📥 ئینانا داتایان',ok:'جێبەجێکرن',hint:'بۆ گوهاستنا لیستێ بۆ ئامیرەکێ دی: «کۆپیکرنا داتایان» بنگێڕە، پاشی ل ئامیرێ دی «لکاندنا داتایان» بنگێڕە و نڤیسارێ بلکێنە.',
+exp:'هنارتنا داتایان',imp:'ئینانا داتایان',ok:'جێبەجێکرن',hint:'بۆ گوهاستنا لیستێ بۆ ئامیرەکێ دی: «کۆپیکرنا داتایان» بنگێڕە، پاشی ل ئامیرێ دی «لکاندنا داتایان» بنگێڕە و نڤیسارێ بلکێنە.',
 t1:'بها ل دویف کێشێ',t2:'تێکەل (بهایەکێ وەکهەڤ)',empty:'چ میوە نینن. ژ سەرێ میوەیەکێ زێدە بکە.',ph_name:'نموونە: سێڤ',
 fruit:'میوە',hfresh:'تازە/کغم',hdried:'وشک/کغم',kg:'کغم',g:'گ',pg:'بها/گرام',val:'بهایێ وێ',mixp:'بهایێ تێکەلێ',tot:'کۆم',cur:'د.ع',
 mixnote:'د تێکەلێ دا کێش ب پێچەوانەی بهای دهێنە دابەشکرن، دا هەر میوەیەک بهایەکێ وەکهەڤ هەبیت. ڕیزا دوماهیێ بهایێ تێکەلا 1 کغم / 500 / 250 / 125 گرامی دیار دکەت.',
@@ -112,9 +117,9 @@ del:'ژێبرنا {x}؟',need:'ناڤ و بها بنڤیسە',copied:'هاتە �
 paste:'نڤیسارێ ل vir بلکێنە پاشی «جێبەجێکرن» بنگێڕە. لیستا ئێستا دهێتە گوهۆڕین.',done:'داتا هاتنە ئینان ✅',bad:'نڤیسار دروست نینە، دڵنیابە تە هەمی کۆپی کریە.'}
 };
 T.ku.paste=T.ku.paste.replace('vir','ڤێرێ');
-T.ckb={name:'ناوی میوە',mix:'نرخی فرۆشتنی کیلۆی تێکەڵ (د.ع)',wtot:'کێشی گشتی',hyld:'کگم تازە بۆ کگمی وشک',m_w:'ژماردن بەپێی کێش',m_p:'ژماردن بەپێی نرخ',note_w:'گرامەکان بەپێی نرخی هەر میوەیەک دابەش دەکرێن (میوەی ئەرزانتر گرامی زیاتر وەردەگرێت) تاکو کێشی پاک بە تەواوی بێتە قەبارەی پاکێت (1000/500/250/125 گ). نرخی تێکەڵە لە نرخی میوەکانەوە دەژمێردرێت.',note_p:'گرامەکان بەو شێوەیە دەژمێردرێن کە هەر میوەیەک بەشێکی یەکسان لە نرخی تێکەڵە وەربگرێت (بە نرخی وشکەکەی لەگەڵ تێچوو)، کەواتە کۆی بەهاکان دەبێتە نرخی فرۆشتن. دەکرێت کێشی گشتی لە قەبارەی پاکێت کەمتر یان زیاتر بێت.',capnote:'ئەگەر کێشی ژمێردراو لە قەبارەی پاکێت (1000/500/250/125 گ) زیاتر بوو، بړەکان بە ڕێژەیی کەم دەکرێن تا کێشی گشتی لە قەبارەی پاکێت تێنەپەړێت، و نرخی فرۆشتن وەک خۆی دەمێنێتەوە.',mixnote2:'کێشی هەر میوەیەک بەو شێوەیە دەژمێردرێت کە هەر میوەیەک بەشێکی یەکسانی لە نرخی تێکەڵە هەبێت (بە نرخی وشکەکەی)، بەمجۆرە کۆی بەهاکان دەبێتە نرخی فرۆشتن. کێشی گشتی لە دوا ڕیزدا پیشان دەدرێت.',fresh:'نرخی کیلۆی تازە',add:'+ زیادکردن',fee:'تێچووی وشککردنەوە بۆ هەر کیلۆیەک (کارەبا + ئامێر)',yld:'چەند کیلۆی تازە بۆ کیلۆیەکی وشک',rnd:'خڕکردنەوەی نرخەکان',none:'هیچ',
+T.ckb={name:'ناوی میوە',mix:'نرخی فرۆشتنی کیلۆی تێکەڵ (د.ع)',wtot:'کێشی گشتی',hyld:'کگم تازە بۆ کگمی وشک',saved:'فایل ئامادەیە ✅ بینێرە بۆ هەرکەسێک، و لە ئامێرەکەی تر «هاوردەکردنی داتا» دابگرە و فایلەکە هەڵبژێرە.',m_w:'ژماردن بەپێی کێش',m_p:'ژماردن بەپێی نرخ',note_w:'گرامەکان بەپێی نرخی هەر میوەیەک دابەش دەکرێن (میوەی ئەرزانتر گرامی زیاتر وەردەگرێت) تاکو کێشی پاک بە تەواوی بێتە قەبارەی پاکێت (1000/500/250/125 گ). نرخی تێکەڵە لە نرخی میوەکانەوە دەژمێردرێت.',note_p:'گرامەکان بەو شێوەیە دەژمێردرێن کە هەر میوەیەک بەشێکی یەکسان لە نرخی تێکەڵە وەربگرێت (بە نرخی وشکەکەی لەگەڵ تێچوو)، کەواتە کۆی بەهاکان دەبێتە نرخی فرۆشتن. دەکرێت کێشی گشتی لە قەبارەی پاکێت کەمتر یان زیاتر بێت.',capnote:'ئەگەر کێشی ژمێردراو لە قەبارەی پاکێت (1000/500/250/125 گ) زیاتر بوو، بړەکان بە ڕێژەیی کەم دەکرێن تا کێشی گشتی لە قەبارەی پاکێت تێنەپەړێت، و نرخی فرۆشتن وەک خۆی دەمێنێتەوە.',mixnote2:'کێشی هەر میوەیەک بەو شێوەیە دەژمێردرێت کە هەر میوەیەک بەشێکی یەکسانی لە نرخی تێکەڵە هەبێت (بە نرخی وشکەکەی)، بەمجۆرە کۆی بەهاکان دەبێتە نرخی فرۆشتن. کێشی گشتی لە دوا ڕیزدا پیشان دەدرێت.',fresh:'نرخی کیلۆی تازە',add:'+ زیادکردن',fee:'تێچووی وشککردنەوە بۆ هەر کیلۆیەک (کارەبا + ئامێر)',yld:'چەند کیلۆی تازە بۆ کیلۆیەکی وشک',rnd:'خڕکردنەوەی نرخەکان',none:'هیچ',
 note:'نرخی کیلۆی وشک = (نرخی تازە × کیلۆی تازە) + تێچووی وشککردنەوە. نموونە: 1000 × 10 + 5000 = 15000',
-exp:'📤 هەناردەکردنی داتا',imp:'📥 هاوردەکردنی داتا',ok:'جێبەجێکردن',hint:'بۆ گواستنەوەی لیست بۆ ئامێرێکی تر: «کۆپیکردنی داتا» دابگرە، پاشان لە ئامێرەکەی تر «لکاندنی داتا» دابگرە و دەقەکە بلکێنە.',
+exp:'هەناردەکردنی داتا',imp:'هاوردەکردنی داتا',ok:'جێبەجێکردن',hint:'بۆ گواستنەوەی لیست بۆ ئامێرێکی تر: «کۆپیکردنی داتا» دابگرە، پاشان لە ئامێرەکەی تر «لکاندنی داتا» دابگرە و دەقەکە بلکێنە.',
 t1:'نرخ بەپێی کێش',t2:'تێکەڵە (بەهای یەکسان)',empty:'هیچ میوەیەک نییە. لە سەرەوە میوەیەک زیاد بکە.',ph_name:'نموونە: سێو',
 fruit:'میوە',hfresh:'تازە/کگم',hdried:'وشک/کگم',kg:'کگم',g:'گ',pg:'نرخ/گرام',val:'بەهاکەی',mixp:'نرخی تێکەڵە',tot:'کۆی گشتی',cur:'د.ع',
 mixnote:'لە تێکەڵەکەدا کێشەکان بە پێچەوانەی نرخەوە دابەش دەکرێن، بۆ ئەوەی هەر میوەیەک بەهایەکی یەکسان هەبێت. دوا ڕیز نرخی تێکەڵەی 1 کگم / 500 / 250 / 125 گرام پیشان دەدات.',
@@ -199,13 +204,22 @@ $('fee').onchange=e=>{S.fee=+e.target.value||0;save();render()};
 $('rnd').onchange=e=>{S.rnd=+e.target.value;save();render()};
 $('mix').onchange=e=>{S.mix=Math.max(0,+e.target.value||0);save();render()};
 
-$('exp').onclick=async()=>{const x=JSON.stringify(S);$('box').style.display='block';$('bx').style.display='none';$('box').value=x;
- try{await navigator.clipboard.writeText(x);$('msg').textContent=t('copied')}catch(e){$('box').select();$('msg').textContent=t('manual')}};
-$('imp').onclick=()=>{$('box').style.display='block';$('bx').style.display='block';$('box').value='';$('box').focus();$('msg').textContent=t('paste')};
-$('ok').onclick=()=>{try{const d=JSON.parse($('box').value.trim());if(!Array.isArray(d.items))throw 0;
+let DL=null;
+(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
+const fname=()=>'kurdiviya-data-'+new Date().toISOString().slice(0,10)+'.txt';
+$('exp').onclick=()=>{
+ const txt=JSON.stringify(S,null,1),name=fname(),m=$('msg');
+ const manual=()=>{$('box').style.display='block';$('bx').style.display='none';$('box').value=txt;$('box').select();m.textContent=t('manual')};
+ if(DL){DL.save({filename:name,data:txt}).then(()=>{m.textContent=t('saved')}).catch(e=>{if(!e||e.code!=='declined')manual()});return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();m.textContent=t('saved')}catch(e){manual()}
+};
+const applyData=txt=>{try{const d=JSON.parse(String(txt).trim());if(!d||!Array.isArray(d.items))throw 0;
  S={mode:d.mode==='weight'?'weight':'price',mix:+d.mix||20000,fee:+d.fee||0,yld:+d.yld||10,rnd:+d.rnd||1,
   items:d.items.map(x=>({names:(x.names&&typeof x.names==='object')?x.names:mkNames(String(x.n||'')),p:+x.p||0,y:+x.y||+d.yld||10}))};
  save();render();$('box').style.display='none';$('bx').style.display='none';$('msg').textContent=t('done')}catch(e){$('msg').textContent=t('bad')}};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{applyData(await f.text())}catch(x){$('msg').textContent=t('bad')}};
+$('ok').onclick=()=>applyData($('box').value);
 $('m_w').onclick=()=>{S.mode='weight';save();render()};$('m_p').onclick=()=>{S.mode='price';save();render()};
 $('out').addEventListener('click',e=>{
  const th=e.target.closest('th[data-c]');
@@ -217,6 +231,6 @@ $('out').addEventListener('click',e=>{
 $('lang').onchange=e=>{L=e.target.value;try{localStorage.setItem('dflang',L)}catch(x){}applyLang();render()};
 migrate();save();applyLang();render();
 </script>
-<div dir="ltr" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--mut);font-size:12px;margin:14px 0 6px"><span style="text-align:left">By Sardar Haji</span><span>v8-9-12-26</span><span></span></div>
+<div dir="ltr" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--mut);font-size:12px;margin:14px 0 6px"><span style="text-align:left">By Sardar Haji</span><span>v10-9-12-26</span><span></span></div>
 </body>
 </html>

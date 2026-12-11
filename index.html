@@ -204,13 +204,10 @@ $('fee').onchange=e=>{S.fee=+e.target.value||0;save();render()};
 $('rnd').onchange=e=>{S.rnd=+e.target.value;save();render()};
 $('mix').onchange=e=>{S.mix=Math.max(0,+e.target.value||0);save();render()};
 
-let DL=null;
-(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
 const fname=()=>'kurdiviya-data-'+new Date().toISOString().slice(0,10)+'.txt';
 $('exp').onclick=()=>{
  const txt=JSON.stringify(S,null,1),name=fname(),m=$('msg');
  const manual=()=>{$('box').style.display='block';$('bx').style.display='none';$('box').value=txt;$('box').select();m.textContent=t('manual')};
- if(DL){DL.save({filename:name,data:txt}).then(()=>{m.textContent=t('saved')}).catch(e=>{if(!e||e.code!=='declined')manual()});return}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();m.textContent=t('saved')}catch(e){manual()}
 };
 const applyData=txt=>{try{const d=JSON.parse(String(txt).trim());if(!d||!Array.isArray(d.items))throw 0;
